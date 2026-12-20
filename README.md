@@ -1,184 +1,278 @@
 # 余暇が出来たので模型製作を再開した件
 
-プラモデル・AFV・飛行機模型などの製作記録サイト。
-公開URL: https://tony-models.com/
-
-- **Twitter/X**: @uno_qu_tony
-- **Google Search Console 確認ファイル**: `google37ff654542f0d005.html`（削除しないこと）
-- **最終更新**: 2026-11-02
+プラモデル・AFV・飛行機模型・艦船模型の製作記録ギャラリー。
+公開URL: **https://tony-models.com**
 
 ---
 
-## 構成の概要
+## このサイトの設計方針（最重要）
 
-HTML + CSS + JavaScript のみの静的サイト。サーバー側のコードやデータベースは使っていない。
+**生成されるページはすべて「JavaScript非依存の完全静的HTML」です。**
 
-作品詳細ページは「疑似SSG」方式。`js/works-data.js` のデータから、ローカルPCで `node generate.js` を実行して `works/` に静的HTMLを生成し、GitHub Desktop でコミット＆プッシュして公開する。
+クローラーが JavaScript を実行しなくても、以下がすべて素のHTMLとして読めます。
 
-### 重要：エディタ環境とローカルリポジトリは別物
+- 作品タイトル（`<h1>`）・完成年月
+- 作品説明・詳細説明文（本文）
+- メイン画像・詳細写真（キャプション付き）
+- `<meta name="description">`
+- `<link rel="canonical">`
+- OGP / Twitter Card
+- JSON-LD（`VisualArtwork` / `CollectionPage` / `WebSite`）
 
-- このエディタ（Genspark）にあるのは、ソースの一部だけ。**`works/` フォルダ（31ファイル）はこのエディタ上に存在しない。**
-- `works/` はローカルPC（`Documents\GitHub\tony-model-gallery`）で生成され、GitHub に置かれている。
-- エディタで `js/works-data.js` などを編集した後は、**ローカルのファイルにも同じ変更が入っているか確認してから** `node generate.js` を実行すること。
-
----
-
-## ファイル一覧
-
-| ファイル | 説明 |
-|---------|------|
-| `index.html` | トップページ（ジャンル一覧・新着作品） |
-| `works.html` | 全作品一覧（31作品。カードは `works/UUID.html` に直接リンク） |
-| `gallery.html` | ジャンル別ギャラリー（`?genre=` で切替。中身はJSで生成） |
-| `work.html` | 旧・作品詳細ページ。`noindex` 済み。アクセスすると `works/UUID.html` へ転送される |
-| `works/UUID.html` | 作品詳細の静的ページ（31ファイル。`generate.js` が生成。**エディタ上には無い**） |
-| `generate.js` | 静的ページ生成スクリプト（ローカルで `node generate.js` を実行） |
-| `js/works-data.js` | 全31作品のデータ（`window.worksData = [...]`） |
-| `js/main.js` | トップページ用JS（新着作品カードは `works/UUID.html` にリンク） |
-| `js/gallery.js` | ギャラリー用JS（作品カードは `works/UUID.html` にリンク） |
-| `js/work.js` | 旧 `work.html` 用JS（`works/UUID.html` への転送処理を含む） |
-| `css/style.css` | 全ページ共通スタイル |
-| `admin.html` | 管理画面。`noindex` 済み。動作の詳細（認証・保存方法）は未確認 |
-| `admin_old.html` | 旧管理画面。`noindex` 済み。使っていなければ削除候補 |
-| `sitemap.xml` | 33URL（トップ・works.html・作品31件） |
-| `robots.txt` | `/admin.html` のクロール拒否、sitemapの場所を指定 |
+つまり **「クローラーには白紙テンプレ画面しか見えない」ページは存在しません**。
+生成HTMLに含まれる `<script>` は JSON-LD（`application/ld+json`）のみで、実行可能なスクリプトは 0 個です。
 
 ---
 
-## 作品を追加・修正したときの手順
+## 生成システム（tools/）
 
-1. 作品データを `js/works-data.js` に追加・修正する（管理画面経由かどうかは運用による）
-2. ローカルの `js/works-data.js` に同じ変更が入っているか確認する
-3. コマンドプロンプトで次を実行する
-   ```
-   cd Documents\GitHub\tony-model-gallery
-   node generate.js
-   ```
-4. 画面に「成功: 31件」（作品数）と出ることを確認する
-5. GitHub Desktop で変更ファイルを確認し、コミット＆プッシュする
-6. 本番で `works/UUID.html` が表示されることを確認する
-7. Search Console の「URL検査」で、新しい作品のURLをインデックス登録リクエストする
+| ファイル | 役割 |
+|---|---|
+| `tools/build-core.js` | 生成ロジック本体（`window.StaticBuilder`） |
+| `tools/release-files.js` | 反映用ファイルの収集（**案A**：一覧系＋sitemapは生成結果、詳細ページは承認済み実ファイル優先） |
+| `tools/build.html` | 生成ツールUI（SEO検証・プレビュー・ZIPダウンロード） |
+| `tools/verify-nojs.html` | 回帰テスト：全ページがJS非依存かを常時検査 |
+| `preview.html` | **最終確認用プレビュー**（プロジェクト直下・本番CSSを直接適用） |
 
-`generate.js` が行うこと:
-- `works/UUID.html` を全作品ぶん（再）生成する
-- `works.html` の `work.html?id=UUID` リンクを `works/UUID.html` に変換する
-- `js/work.js` に転送処理がなければ追加する
-- `sitemap.xml` に**未掲載のURLだけ**追記する
+### 最終確認は `preview.html` で行う
 
-`generate.js` が**行わないこと**:
-- `sitemap.xml` の既存項目の更新（`lastmod` と `image:title` は古いまま。Bf109G-6 の2件は旧タイトル表記が残っている）
-- `works.html` のカードの文言更新（手で直す）
-- `works.html` の作品カードの新規追加（新作品は手で追加する必要がある。未確認のため要確認）
+`tools/build.html` 内のプレビューは iframe（`srcdoc`）で描画するため、
+環境によっては相対パスのCSSが解決されず「左寄せ・タイル崩れ」に見えることがあります。
 
----
+`preview.html` は **iframe も fetch も使わず**、プロジェクト直下の `css/style.css` を
+ブラウザにそのまま読ませて生成HTMLを流し込みます。本番とほぼ同じ見た目になります。
 
-## URL構造
+- 上部の黒いバーに **`✓ CSS適用OK`** と出れば正しく描画されています
+- セレクトでトップ／全作品一覧／各作品詳細を切り替え可能
+- プレビュー内のリンクも遷移します（本番ファイルは変更されません）
+- このファイルは確認専用です。**ZIPには含めないでください**（`<meta name="robots" content="noindex,nofollow">` 済み）
 
-| ページ | URL |
-|--------|-----|
-| トップページ | `/`（`index.html` は `/` の代替として扱われる） |
-| 全作品一覧 | `works.html` |
-| 作品詳細（正規） | `works/{作品UUID}.html` |
-| 作品詳細（旧・転送） | `work.html?id={作品UUID}` → `works/{作品UUID}.html` |
-| ジャンル別ギャラリー | `gallery.html?genre=aircraft` / `afv` / `ship` / `robot` / `other` |
+### 使い方
 
----
+1. `tools/build.html` を開く
+2. `js/works-data.js` を読み込み、全ページを自動生成
+3. SEO検証テーブルで全項目 ✓ を確認
+4. 「ZIPをダウンロード」→ リポジトリ直下へ上書き
+5. commit & push → 1〜2分で GitHub Pages に公開（キャッシュパージの操作は不要）
 
-## 作品データ構成
+ZIPの中身は **37ファイル**（トップ・一覧・ギャラリー・`work.html`・`sitemap.xml`・`robots.txt`・`works/` 31件）。
 
-**合計31作品**
+### ZIPの中身のルール（案A・2026-12-20 改訂）
 
-| ジャンル | 作品数 |
-|---------|--------|
-| 航空機 (aircraft) | 15 |
-| AFV (afv) | 8 |
-| 艦船 (ship) | 3 |
-| ロボット (robot) | 3 |
-| その他 (other) | 2 |
+| ファイル | ZIPに入るもの | 理由 |
+|---|---|---|
+| `index.html` `works.html` `gallery.html` `sitemap.xml` | **毎回生成結果** | 作品を追加したとき、新作品が一覧・トップ・sitemapに必ず載るようにするため |
+| `works/{uuid}.html` | **実ファイル優先**（無い場合だけ生成結果） | 目視確認・承認済みの本文をそのまま保つ。新規作品は実ファイルが無いので生成結果が入る |
+| `work.html` `robots.txt` | 実ファイル優先 | めったに変わらない |
 
-- データファイル: `js/works-data.js`
-- 全作品にUUID形式のIDがある
-- 画像は Imgur URL を使用
+> 既存作品のデータを `js/works-data.js` で書き換えた場合、詳細ページの実ファイルは古いままです。
+> `tools/build.html` の「4. ダウンロード」の下に「⚠ 本文が違う詳細ページが N 件あります」と出るので、
+> 生成版に差し替えたいページだけ「生成版を使う」を押します。
+> ログには `[ZIP素材] 実ファイル=.. / 生成=.. / 合計=..` を出力します。
 
----
+### 生成対象（URLはすべて現行のまま）
 
-## SEO対応の経緯
-
-### 実施済み
-
-| 日付 | 内容 |
-|------|------|
-| 2026-07 | 疑似SSGへ移行。`works/UUID.html` を31件生成し、`works.html`・`sitemap.xml`・`work.js` を対応させた |
-| 2026-10-21 | `work.html` に `<meta name="robots" content="noindex,follow">` を追加（旧URLと静的ページの重複対策） |
-| 2026-11-02 | Bf109G-6 の2作品のタイトルを機体別に変更（「バルクホルン大尉機」「ハルトマン少尉機」） |
-| 2026-11-02 | `js/gallery.js` の作品カードのリンクを `works/UUID.html` に直接向けた |
-| 2026-11-02 | `admin.html`・`admin_old.html` に `noindex,nofollow` を追加 |
-| 2026-11-21 | `js/main.js` のトップページ「新着作品」カードのリンクを `works/UUID.html` に直接向けた（旧URLへの内部リンクの見落としを修正。新着はハルトマン機を含む5件） |
-
-※ 2026-11-02 の変更はプッシュ済み。2026-11-21 の `main.js` 変更は、ローカルでのコミット＆プッシュが必要。
-
-### Search Console の状況（2026-11-02 時点・画面からの目視集計）
-
-- 登録済み: 39件
-  - トップ `/`: 1件
-  - `works/` の作品ページ: 28件（目標31件）
-  - `gallery.html?genre=…`: 5件
-  - 旧URL `work.html?id=…`: 5件（クロール日は7〜8月。再クロールで消える見込み）
-- `works/` で未登録の作品（3件）:
-  - Bf109G-6 ハルトマン少尉機 `00f07b3b-6175-4922-bce7-02a11658aab5`（リクエスト済み）
-  - T-34-76 1943年式 `ab0472ff-6ad8-40d4-b86b-11a9169c0d56`
-  - MIG-21 MF `e447e794-4b60-4311-bfbe-478657e5fdc2`
-- 「重複しています」の該当: `works/00f07b3b…`（ハルトマン機）と旧URL 2件
-- 「ページにリダイレクトがあります」: 旧URL 16件（`work.html` の転送によるもの）
-- 「代替ページ（適切な canonical タグあり）」: `index.html`（正常）
-
-### 原因についての注意
-
-- ハルトマン機が「重複」と判定された原因は、**推定であり、確認できていない**。タイトルが同一だったことや、旧URLの評価が残っていたことが候補。
-- 確認方法: Search Console の URL検査で「Google が選択した正規 URL」を見る。
-- 2026-11-21 の URL検査結果: ユーザー指定の正規URLは `works/00f07b3b…`（正しい）。「Google が選択した正規 URL」は「該当なし」で、原因は特定できなかった。最終クロールは 11/02。
-- 仮説（未確認）: トップページの新着カードが旧URLへ強くリンクしていたため、Google が旧URLを重視した可能性。`main.js` 修正後、再クロールで変化を見る。
-- 予備案: 改善しない場合、ハルトマン機の `detail_text` をバルクホルン機と差別化する（両者は共通文が多い）。
+| 出力ファイル | URL |
+|---|---|
+| `index.html` | `https://tony-models.com/` |
+| `works.html` | `https://tony-models.com/works.html` |
+| `gallery.html` | `https://tony-models.com/gallery.html` |
+| `works/{uuid}.html` × 31 | `https://tony-models.com/works/{uuid}.html` |
+| `work.html` | 旧 `work.html?id=...` 用の案内＋転送（noindex, canonical→works.html） |
+| `sitemap.xml` | `https://tony-models.com/sitemap.xml` |
+| `robots.txt` | `https://tony-models.com/robots.txt` |
 
 ---
 
-## 今後の確認事項
+## データ源（単一の真実）
 
-- [ ] 2026-11-21 の変更（`js/main.js`、`README.md`）をコミット＆プッシュ
-- [ ] プッシュ後、トップページの新着カードのリンク先が `works/UUID.html` になっているか確認し、ハルトマン機 `works/00f07b3b…` を再度インデックス登録リクエスト
-- [ ] 本番で `gallery.html?genre=ship` を開き、カードをタップして `works/UUID.html` に直接移動することを確認
-- [ ] 未登録の3作品を Search Console でインデックス登録リクエスト
-- [ ] 1〜2週間後に、登録済みの内訳（`works/` が31件に近づくか、旧URLが減るか）を確認
-- [ ] ハルトマン機の「重複」の表示が消えるか確認
-- [ ] `admin_old.html` を使っていなければ削除を検討
-- [ ] `sitemap.xml` の `lastmod` と Bf109G-6 の `image:title` の更新を検討
+`js/works-data.js` の `window.worksData` 配列（31作品）が唯一のデータ源です。
+
+### 作品オブジェクト
+
+| フィールド | 型 | 内容 |
+|---|---|---|
+| `id` | text | UUID（ファイル名・URLに使用） |
+| `title` | text | 作品タイトル |
+| `genre` | text | `aircraft` / `afv` / `ship` / `robot` / `other` |
+| `completed_date` | text | 完成年月 |
+| `main_image` | text | メイン画像URL |
+| `description` | text | 作品説明（meta descriptionの素材） |
+| `detail_text` | text | 詳細説明文（`\n\n` 区切りで段落化） |
+| `additional_images` | array | `[{ url, caption }]` |
+| `likes` | number | いいね数 |
+| `is_new` | number | 新着フラグ（トップの新着枠に反映） |
+| `sort_order` | number | 表示順 |
+
+### 作品を追加・更新する手順
+
+1. `js/works-data.js` に作品オブジェクトを追加／編集
+2. `tools/build.html` を開いて再生成
+3. ZIPをダウンロードしてリポジトリ直下へ上書き
+4. commit & push（本番公開まで1〜2分）
+
+これで詳細ページ・一覧ページ・トップの新着・sitemap がすべて同時に更新されます。
+
+- **追加の場合**: 新作品の `works/{uuid}.html` は生成結果が入り、`index.html`／`works.html`／`gallery.html`／`sitemap.xml` も生成結果なので、
+  新作品が一覧・トップ・sitemapに自動で載ります。既存31ページは承認済み実ファイルのままです。
+- **既存作品の本文を直した場合**: その詳細ページだけは実ファイルが優先されるため、
+  `tools/build.html` の「⚠ 本文が違う詳細ページ」欄で「生成版を使う」を押してからZIPをダウンロードしてください。
 
 ---
 
-## 補足
+## ジャンル構成（31作品）
 
-- `robots.txt` で `/admin.html` のクロールを拒否しているため、`admin.html` 内の `noindex` は Google に読まれない。現状 `admin.html` は登録されていない。
-- `gallery.html` は `sitemap.xml` に載っていないが、`gallery.html?genre=…` の5件が登録済み。害はないため現状維持。
-- 作品31件のうち、`works.html` のカード件数・`sitemap.xml` の作品URL・`works-data.js` の件数は、すべて31で一致している（2026-11-02 に確認）。
-
----
-
-## 外部依存
-
-- **Google Fonts**: Noto Sans JP
-- **Font Awesome**: 6.5.1 (cdnjs)
-- **画像ホスト**: Imgur
+| ジャンル | キー | 件数 |
+|---|---|---|
+| 飛行機モデル | `aircraft` | 15 |
+| AFVモデル | `afv` | 8 |
+| 艦船モデル | `ship` | 3 |
+| ロボット・SFモデル | `robot` | 3 |
+| その他モデル | `other` | 2 |
 
 ---
 
-## 無効化している機能（未実装）
+## SEO実装状況
 
-- いいねボタン
-- コメント投稿・表示
-- Favicon の追加
+- [x] 各ページ固有の `<title>`（`作品名 | サイト名`）
+- [x] 各ページ固有の `<meta name="description">`（80〜160字目安）
+- [x] 自己参照 canonical（詳細ページ・一覧・トップ）
+- [x] OGP / Twitter Card（`og:image` は作品メイン画像）
+- [x] JSON-LD（`VisualArtwork` + `dateCreated` + `author`）
+- [x] `sitemap.xml`（33 URL = 31作品 + トップ + 一覧、`image:image` は全31作品に付与・11,078バイト）
+  - 2026-12-20 に「最新7作品のみ」から全31作品へ復元（詳細は `RELEASE_STEPS.md` §10・§11）
+  - 生成側の `tools/build-core.js` `buildSitemap()` も全作品に `image:image` を出すため、手動修正は不要
+- [x] `robots.txt`（管理・生成ツールは Disallow、sitemap 明記）
+- [x] Google Search Console 所有権確認タグ（`google-site-verification` ＋ `google37ff654542f0d005.html`）
+- [x] Search Console でサイトマップ送信済み（2026-12-20・「成功しました」・検出 33 ページ）
+- [x] `image:image` 復元の反映後に Search Console で `sitemap.xml` を**再送信**（2026-12-20）
+  - 次回確認（再送信から3〜7日後）: サイトマップの「最終読み込み日時」が 2026/12/20 以降に進んでいるか → `RELEASE_STEPS.md` §10-5
+- [x] 全ページが JS 非依存（本文・画像がHTMLに焼き込み済み）
+- [x] 一覧ページからの静的リンクで全31作品に到達可能
+
+### sitemap.xml の `image:image`
+
+`<image:image>` は全31作品に1枚ずつ（各作品の `main_image`）付与しています。
+`<image:title>` は `works.html` のカードの作品名と同じ表記（スペース1つ）に揃えています。
+トップ `/` と一覧 `/works.html` には画像情報を付けておらず、`<url>` は合計33件です。
+
+ブラウザのページ内検索で「`image:image`」を探すと **63件** ヒットしますが、これは正しい状態です。
+内訳は開始タグ31＋終了タグ31＝62件に、GitHub 画面上部のコミットメッセージ分が1件加わったものです
+（タグとしては31作品ぶん、が正解です。詳細は `RELEASE_STEPS.md` §10-4）。
+
+### canonical の扱い
+
+`gallery.html` は `works.html` と内容が重複するため、
+canonical を `works.html` に向け、`noindex,follow` を付与し、sitemap には掲載していません。
+
+`index.html` の canonical は `https://tony-models.com/` のため、Search Console では
+`index.html` が「代替ページ（適切な canonical タグあり）」と表示されるのが正常です
+（正規URLは `/` のみ。`index.html` はインデックス対象外が狙いどおり）。
+`work.html` も canonical → `works.html` ＋ `noindex,follow` で同様に登録されません。
+
+作品詳細ページの「ギャラリーに戻る」は `gallery.html?genre=xxx` を指します。
+`gallery.html` 側は一覧をすべて静的出力済みで、`?genre=` がある場合だけ該当ジャンルへ
+スクロールする補助スクリプトを末尾に置いています（JS無効でも全作品が表示されます）。
 
 ---
 
-## 移行経緯
+## 一覧ページのヘッダー（sticky の注意点）
 
-旧プロジェクト（5065ba92-dd4f-4b28-8add-e0825d8b03f4）でD1 API自動有効化によるエラーが発生し、静的ファイル更新不能になったため、新規プロジェクト（tony-models-v2）に移行。データベースは使わず、全作品データをJSファイルに埋め込む静的サイトとして復元した。短縮URL（旧）: https://bit.ly/tony-models
+`css/style.css` の `header { position: sticky; top: 0; z-index: 100; }` は
+**すべての `<header>` 要素**に適用されます。
+
+そのため `works.html` / `gallery.html` のジャンル見出し（`<header class="genre-header">`）が
+画面上部に貼り付き、サイトヘッダー（🏠 ホームリンク）を覆い隠してしまいます。
+一番上までスクロールしないとトップページへ戻れなくなるのはこのためです。
+
+対策として、両ページのインライン `<style>` で `.genre-header` に
+`position: static; z-index: auto; background: transparent; box-shadow: none;` を指定し、
+サイトヘッダーの sticky だけが有効になるようにしています。
+
+**新しく `<header>` 要素を追加するときは、この点に注意してください。**
+
+### アンカー移動時の見出し位置
+
+サイトヘッダーは sticky で常に画面上部に残るため、アンカー移動
+（トップのジャンルカード → `works.html#section-robot`、
+詳細ページの「ギャラリーに戻る」→ `gallery.html?genre=robot`）のとき、
+余白が足りないとジャンル見出しがヘッダーの下に潜り込みます。
+
+対策として両ページで `html { scroll-padding-top }` を指定しています。
+
+| 画面幅 | 値 |
+|---|---|
+| 769px 以上 | 132px |
+| 481〜768px | 122px |
+| 480px 以下 | 114px |
+
+ヘッダーの高さは画面幅で変わる（`.site-title` のフォントサイズが
+`1.8rem` → `1.4rem` → `1.2rem` と変わる）ため、ブレイクポイントごとに
+余裕を含めた値を指定しています。`scroll-margin-top` ではなく
+`scroll-padding-top` を使うことで、ハッシュ遷移と `scrollIntoView()` の
+両方に効きます。
+
+---
+
+## ファイル構成
+
+```
+├── index.html              # トップ（静的・新着焼き込み）
+├── works.html              # 全作品一覧（静的・ジャンル別セクション）
+├── gallery.html            # ジャンル別ギャラリー（静的・canonical→works.html）
+├── works/                  # 作品詳細 31ページ（静的・配置済み）
+│   └── {uuid}.html × 31
+├── sitemap.xml
+├── robots.txt
+├── css/style.css
+├── js/
+│   └── works-data.js       # ★唯一のデータ源（31作品）
+├── tools/
+│   ├── build-core.js       # 生成ロジック
+│   ├── release-files.js    # 反映用ファイルの収集（ZIP用）
+│   ├── build.html          # 生成ツールUI
+│   └── verify-nojs.html    # JS非依存の回帰テスト
+├── RELEASE_STEPS.md        # リポジトリ更新手順（ワンステップずつ）
+└── README.md
+```
+
+### works/ 配下について（重要）
+
+`works/{uuid}.html` の31ファイルは**プロジェクト内に実在させてください**。
+これが無いと、一覧ページのカードをクリックした時点で 404（`File not found: works/...`）になります。
+
+現在の31ファイルは本番 `https://tony-models.com/works/{uuid}.html` と同一内容を取り込んだものです。
+`js/works-data.js` を更新したら、`tools/build.html` で再生成して差し替えてください。
+
+### 旧ページについて
+
+以下は静的化前の名残で、現在の生成物からは参照されません（残置可・削除任意）。
+
+- `work.html` … 旧・動的詳細ページ。現在は「移動しました」の静的案内ページ（`?id=` 付きアクセスは静的ページへ転送）
+- `js/work.js` / `js/main.js` / `js/gallery.js` … 旧・描画スクリプト
+- `admin.html` / `js/admin.js` … 旧・管理画面（D1依存のため公開環境では動作しません）
+- `admin-new.html` / `json-generator.html` / `restore-works.html` ほか
+
+**作品の更新は `js/works-data.js` + `tools/build.html` の再生成で行ってください。**
+
+---
+
+## ホスティング
+
+- **ホスト**: GitHub Pages（リポジトリ直下の `CNAME` = `tony-models.com`）
+- **リポジトリ**: GitHub `Tony-Uno-Private/tony-model-gallery`（`main` ブランチ）
+- **反映**: `main` に commit & push → GitHub Pages が自動でビルド（1〜2分）
+- **ドメイン**: `tony-models.com`（A レコードを GitHub Pages に向けている。DNS はムームードメイン）
+- **注意**: `main` 以外のブランチ（例: `seo-static-v2`）にプレビューURLは無い。表示確認は本番で行う
+
+> 2026-12-20 時点で公開先は GitHub Pages。Cloudflare は使っていない（キャッシュパージも不要）。
+
+---
+
+## SNS
+
+- **X (Twitter)**: [@uno_qu_tony](https://x.com/uno_qu_tony) - 徒仁伊
+
+## ライセンス
+
+© 2026 余暇が出来たので模型製作を再開した件. All rights reserved.
