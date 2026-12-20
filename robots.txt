@@ -1,8 +1,16 @@
 User-agent: *
 Allow: /
 
-# 管理画面はクロール不要
+# 管理・生成用ツール（クロール不要）
 Disallow: /admin.html
+Disallow: /admin-new.html
+Disallow: /backup-works.html
+Disallow: /restore-works.html
+Disallow: /json-tool.html
+Disallow: /json-generator.html
+Disallow: /j.html
+Disallow: /preview.html
+Disallow: /tools/
 
 # サイトマップの場所
 Sitemap: https://tony-models.com/sitemap.xml

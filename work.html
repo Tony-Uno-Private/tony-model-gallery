@@ -3,121 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- 旧URL（work.html?id=UUID）はGoogleにインデックスさせない -->
-    <!-- 静的ページ（works/UUID.html）のみをインデックス対象とする -->
+    <title>作品詳細（移動しました） | 余暇が出来たので模型製作を再開した件</title>
+    <meta name="description" content="作品詳細ページは works/ 配下の静的ページへ移行しました。全31作品の一覧は works.html からご覧いただけます。">
+    <link rel="canonical" href="https://tony-models.com/works.html">
     <meta name="robots" content="noindex,follow">
-
-    <!-- 初期値（JS実行後に作品ごとの内容に上書きされる） -->
-    <title>作品詳細 - 余暇が出来たので模型製作を再開した件</title>
-    <meta name="description" content="模型作品の詳細ページ">
-
-    <!-- canonical：JSで作品ごとの正確なURLをセット（初期値なし＝JS未実行時はcanonical無指定） -->
-    <link rel="canonical" href="" id="canonicalTag">
-
-    <!-- OGP（JS実行後に上書き） -->
-    <meta property="og:type" content="article">
-    <meta property="og:site_name" content="余暇が出来たので模型製作を再開した件">
-    <meta property="og:title" content="模型作品ギャラリー | 余暇が出来たので模型製作を再開した件" id="ogTitle">
-    <meta property="og:description" content="AFV・飛行機・艦船・ロボットなどプラスチックモデルの完成作品を掲載。製作工程・塗装・ウェザリングの詳細解説付き。" id="ogDescription">
-    <meta property="og:image" content="https://i.imgur.com/3Aaj4hP.jpg" id="ogImage">
-    <meta property="og:url" content="https://tony-models.com/work.html" id="ogUrl">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="模型作品ギャラリー | 余暇が出来たので模型製作を再開した件" id="twitterTitle">
-    <meta name="twitter:description" content="AFV・飛行機・艦船・ロボットなどプラスチックモデルの完成作品を掲載。製作工程・塗装・ウェザリングの詳細解説付き。" id="twitterDescription">
-    <meta name="twitter:image" content="https://i.imgur.com/3Aaj4hP.jpg" id="twitterImage">
-
-    <!-- JSON-LD（JS実行後に作品データで上書き） -->
-    <script type="application/ld+json" id="jsonLd">
-    {
-      "@context": "https://schema.org",
-      "@type": "VisualArtwork",
-      "name": "作品詳細",
-      "url": "https://tony-models.com/work.html"
-    }
-    </script>
-
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .legacy-main { padding: 40px 0 60px; }
+        .legacy-box { background: #fff; border-radius: 10px; padding: 28px 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .legacy-box h1 { font-size: 1.4rem; color: #2c3e50; margin-bottom: 14px; }
+        .legacy-box p { color: #555; line-height: 1.8; margin-bottom: 16px; }
+        .legacy-box .works-link-button { display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 28px; background: #2c3e50; color: #fff; text-decoration: none;
+            border-radius: 6px; font-weight: 700; }
+    </style>
 </head>
 <body>
     <header>
-        <div class="container detail-header">
-            <a href="index.html" class="home-icon" title="ホームに戻る">
-                <i class="fas fa-home"></i>
-            </a>
-            <button id="backToGallery" class="back-button">
-                <i class="fas fa-arrow-left"></i>
-                ギャラリーに戻る
-            </button>
+        <div class="container">
+            <h1 class="site-title">余暇が出来たので模型製作を再開した件</h1>
+            <p class="site-subtitle">プラモデル・AFV・飛行機模型の製作記録</p>
         </div>
     </header>
 
-    <main>
-        <article class="work-detail">
-            <div class="container">
-                <!-- 作品情報
-                     ★ 初期値はGooglebotが最初に読む静的テキスト。
-                        JS実行後に作品ごとの内容に上書きされる。       -->
-                <div class="work-header">
-                    <h1 id="workTitle" class="work-title">模型作品詳細</h1>
-                    <p id="workDate" class="work-date"></p>
-                </div>
-
-                <!-- メイン画像（src・altはJS実行後に設定） -->
-                <div class="work-main-image">
-                    <img id="mainImage" src="" alt="模型作品の完成写真">
-                </div>
-
-                <!-- 説明文 -->
-                <div class="work-description">
-                    <h2>作品説明</h2>
-                    <p id="workDescription">プラスチックモデルの完成作品詳細ページです。製作工程・塗装・ウェザリングの詳細を掲載しています。</p>
-                    <div id="workDetailText" class="work-detail-text"></div>
-                </div>
-
-                <!-- 追加画像 -->
-                <div id="additionalImagesSection" class="additional-images-section">
-                    <h2>詳細写真</h2>
-                    <div id="additionalImages" class="additional-images">
-                        <!-- JavaScriptで動的に生成 -->
-                    </div>
-                </div>
-
-                <!-- いいねボタン -->
-                <div class="like-section">
-                    <button id="likeButton" class="like-button">
-                        <i class="fas fa-heart"></i>
-                        <span id="likeCount">0</span>
-                    </button>
-                </div>
-
-                <!-- コメントセクション -->
-                <div class="comments-section">
-                    <h2>コメント</h2>
-                    
-                    <!-- コメント入力フォーム -->
-                    <div class="comment-form">
-                        <textarea id="commentInput" placeholder="コメントを入力してください（個人情報は非公開です）" rows="4"></textarea>
-                        <button id="submitComment" class="submit-button">コメントを送信</button>
-                    </div>
-
-                    <!-- コメント一覧 -->
-                    <div id="commentsList" class="comments-list">
-                        <!-- JavaScriptで動的に生成 -->
-                    </div>
-                </div>
-
-                <!-- トップに戻る -->
-                <div class="page-top">
-                    <button id="scrollToTop" class="scroll-top-button">
-                        <i class="fas fa-arrow-up"></i>
-                        ページトップへ
-                    </button>
-                </div>
+    <main class="legacy-main">
+        <div class="container">
+            <div class="legacy-box">
+                <h1>作品詳細ページは移動しました</h1>
+                <p>
+                    作品ページは静的HTML（<code>works/&lt;作品ID&gt;.html</code>）へ移行しました。<br>
+                    JavaScriptを実行しない検索エンジンのクローラーにも本文・写真が正しく読める形式です。
+                </p>
+                <p>
+                    旧URL（<code>work.html?id=...</code>）でアクセスされた場合は、
+                    自動的に対応する作品ページへ転送します。転送されない場合は下のボタンから一覧をご利用ください。
+                </p>
+                <a href="works.html" class="works-link-button">
+                    <i class="fas fa-list"></i>
+                    全31作品の一覧を見る
+                </a>
             </div>
-        </article>
+        </div>
     </main>
 
     <footer>
@@ -126,7 +55,17 @@
         </div>
     </footer>
 
-    <script src="js/works-data.js"></script>
-    <script src="js/work.js"></script>
+    <!-- 旧URL互換: ?id= があれば対応する静的ページへ転送（本文は上に静的出力済み） -->
+    <script>
+    (function () {
+        try {
+            var m = /[?&]id=([0-9a-fA-F-]{36})/.exec(window.location.search);
+            if (!m) return;
+            var id = m[1];
+            if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id)) return;
+            window.location.replace('works/' + id + '.html');
+        } catch (e) { /* noop */ }
+    })();
+    </script>
 </body>
 </html>

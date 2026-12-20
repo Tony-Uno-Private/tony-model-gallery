@@ -6,35 +6,35 @@
     <title>余暇が出来たので模型製作を再開した件 - プラモデル・AFV・飛行機模型の製作記録</title>
     <meta name="description" content="プラモデル、AFV、飛行機模型、艦船模型などのスケールモデル製作ギャラリー">
     <meta name="keywords" content="プラモデル,スケールモデル,AFV,飛行機模型,艦船模型,ミリタリーモデル,模型製作,ガンプラ,鶴ヶ城">
-    
+
     <!-- 正規URL指定 -->
     <link rel="canonical" href="https://tony-models.com/">
-    
+
     <!-- Google Search Console 所有権確認 -->
     <meta name="google-site-verification" content="google37ff654542f0d005" />
-    
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
+
     <!-- 構造化データ（JSON-LD） -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "余暇が出来たので模型製作を再開した件",
-      "description": "プラモデル、AFV、飛行機模型、艦船模型などのスケールモデル製作ギャラリー",
-      "url": "https://tony-models.com",
-      "author": {
-        "@type": "Person",
-        "name": "徒仁伊",
-        "url": "https://x.com/uno_qu_tony"
-      },
-      "keywords": "プラモデル, スケールモデル, AFV, 飛行機模型, 艦船模型, ミリタリーモデル",
-      "inLanguage": "ja"
-    }
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "余暇が出来たので模型製作を再開した件",
+  "description": "プラモデル、AFV、飛行機模型、艦船模型などのスケールモデル製作ギャラリー",
+  "url": "https://tony-models.com",
+  "author": {
+    "@type": "Person",
+    "name": "徒仁伊",
+    "url": "https://x.com/uno_qu_tony"
+  },
+  "keywords": "プラモデル, スケールモデル, AFV, 飛行機模型, 艦船模型, ミリタリーモデル",
+  "inLanguage": "ja"
+}
     </script>
-    
+
     <!-- OGP（SNSシェア用） -->
     <meta property="og:title" content="余暇が出来たので模型製作を再開した件">
     <meta property="og:description" content="プラモデル、AFV、飛行機模型など31作品を公開中。製作過程や塗装技法を詳しく解説。">
@@ -44,6 +44,17 @@
     <meta property="og:site_name" content="余暇が出来たので模型製作を再開した件">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@uno_qu_tony">
+
+    <style>
+        .works-link-button {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 32px; background: #2c3e50; color: #fff; text-decoration: none;
+            border-radius: 6px; font-size: 0.95rem; font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12); transition: background 0.2s, transform 0.2s;
+        }
+        .works-link-button:hover { background: #3498db; transform: translateY(-2px); }
+        .works-link-wrap { text-align: center; margin-top: 28px; }
+    </style>
 </head>
 
 <body>
@@ -61,17 +72,17 @@
                 <img src="https://i.imgur.com/3Aaj4hP.jpg" alt="模型作品が飾られた棚">
             </div>
         </section>
-    
+
         <!-- ジャンルナビゲーション -->
         <section class="genre-section">
             <div class="container">
                 <h2 class="section-title">作品ジャンル</h2>
                 <div class="genre-grid">
-                    <a href="gallery.html?genre=aircraft" class="genre-card">
+                    <a href="works.html#section-aircraft" class="genre-card">
                         <i class="fas fa-plane"></i>
                         <h3>飛行機モデル</h3>
                     </a>
-                    <a href="gallery.html?genre=afv" class="genre-card">
+                    <a href="works.html#section-afv" class="genre-card">
                         <div class="tank-icon">
                             <div class="tank-turret"></div>
                             <div class="tank-body"></div>
@@ -79,15 +90,15 @@
                         </div>
                         <h3>AFVモデル</h3>
                     </a>
-                    <a href="gallery.html?genre=ship" class="genre-card">
+                    <a href="works.html#section-ship" class="genre-card">
                         <i class="fas fa-ship"></i>
                         <h3>艦船モデル</h3>
                     </a>
-                    <a href="gallery.html?genre=robot" class="genre-card">
+                    <a href="works.html#section-robot" class="genre-card">
                         <i class="fas fa-robot"></i>
                         <h3>ロボット・SFモデル</h3>
                     </a>
-                    <a href="gallery.html?genre=other" class="genre-card">
+                    <a href="works.html#section-other" class="genre-card">
                         <i class="fas fa-shapes"></i>
                         <h3>その他モデル</h3>
                     </a>
@@ -98,38 +109,64 @@
                 </div>
 
                 <!-- 全作品一覧リンク -->
-                <div style="text-align: center; margin-top: 28px;">
-                    <a href="works.html" style="
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 8px;
-                        padding: 12px 32px;
-                        background: #2c3e50;
-                        color: #fff;
-                        text-decoration: none;
-                        border-radius: 6px;
-                        font-size: 0.95rem;
-                        font-weight: 700;
-                        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-                        transition: background 0.2s, transform 0.2s;
-                    "
-                    onmouseover="this.style.background='#3498db'; this.style.transform='translateY(-2px)'"
-                    onmouseout="this.style.background='#2c3e50'; this.style.transform='translateY(0)'"
-                    >
+                <div class="works-link-wrap">
+                    <a href="works.html" class="works-link-button">
                         <i class="fas fa-list"></i>
                         全31作品 一覧を見る
                     </a>
                 </div>
-
             </div>
         </section>
 
-        <!-- 新着作品 -->
+        <!-- 新着作品（静的HTMLに焼き込み済み） -->
         <section class="new-works-section">
             <div class="container">
                 <h2 class="section-title">新着作品</h2>
                 <div id="newWorksList" class="new-works-list">
-                    <!-- JavaScriptで動的に生成 -->
+                    <a href="works/e7360434-a85e-42b9-b471-99acf78da4e8.html" class="new-work-item">
+                        <img src="https://i.imgur.com/iy78pit.jpg" alt="1/100   RX-0  ユニコーンガンダム" loading="lazy">
+                        <div class="new-work-info">
+                            <h3>1/100   RX-0  ユニコーンガンダム<span class="new-badge">NEW</span></h3>
+                            <p>宇宙世紀0096年　サイド4  インダストリアル7</p>
+                            <p class="work-date">2025年12月完成</p>
+                        </div>
+                    </a>
+
+                    <a href="works/2764ce99-5412-4491-9bb6-95b3f8aa494b.html" class="new-work-item">
+                        <img src="https://i.imgur.com/7oOUsZO.jpg" alt="1/460  会津  鶴ヶ城" loading="lazy">
+                        <div class="new-work-info">
+                            <h3>1/460  会津  鶴ヶ城<span class="new-badge">NEW</span></h3>
+                            <p>慶応四年四月  (1868年4月)  会津戦争勃発直前、松平容保公が帰城、桜満開の情景を再現</p>
+                            <p class="work-date">2022年9月完成</p>
+                        </div>
+                    </a>
+
+                    <a href="works/e996fd60-d8fb-446c-9da7-3b780c5b572c.html" class="new-work-item">
+                        <img src="https://i.imgur.com/UyMJWV2.jpg" alt="ノンスケール(1/510) 原子力巡洋艦 ロングビーチ" loading="lazy">
+                        <div class="new-work-info">
+                            <h3>ノンスケール(1/510) 原子力巡洋艦 ロングビーチ<span class="new-badge">NEW</span></h3>
+                            <p>近代化改装前、レギュラスⅡ巡航ミサイル IF装備仕様</p>
+                            <p class="work-date">2024年12月完成</p>
+                        </div>
+                    </a>
+
+                    <a href="works/a9a9aead-24d1-4346-9422-ad6b68d4b905.html" class="new-work-item">
+                        <img src="https://i.imgur.com/02caaoi.jpg" alt="1/35  タイガーI 後期型" loading="lazy">
+                        <div class="new-work-info">
+                            <h3>1/35  タイガーI 後期型<span class="new-badge">NEW</span></h3>
+                            <p>1944年7月 ノルマンディー　SS第101重戦車大隊第2中隊 ユルゲン・ブラントSS軍曹(47両撃破のエース)登場車</p>
+                            <p class="work-date">2024年4月完成</p>
+                        </div>
+                    </a>
+
+                    <a href="works/00f07b3b-6175-4922-bce7-02a11658aab5.html" class="new-work-item">
+                        <img src="https://i.imgur.com/uBdGyqp.jpg" alt="1/48 メッサーシュミットBf109G-6 ハルトマン少尉機" loading="lazy">
+                        <div class="new-work-info">
+                            <h3>1/48 メッサーシュミットBf109G-6 ハルトマン少尉機<span class="new-badge">NEW</span></h3>
+                            <p>1943年10月 JG52 第Ⅲ飛行隊 第9中隊長 エーリッヒ・ハルトマン少尉機 121機撃墜当時</p>
+                            <p class="work-date">1993年頃完成</p>
+                        </div>
+                    </a>
                 </div>
             </div>
         </section>
@@ -154,12 +191,8 @@
     <footer>
         <div class="container">
             <p>&copy; 2026 余暇が出来たので模型製作を再開した件. All rights reserved.</p>
-            <p class="admin-link"><a href="admin.html">管理画面</a></p>
         </div>
     </footer>
-
-    <script src="js/works-data.js"></script>
-    <script src="js/main.js"></script>
 
 </body>
 </html>
